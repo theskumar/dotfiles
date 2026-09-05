@@ -90,7 +90,7 @@
   "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
-    "command": "node /Users/theskumar/.claude/bin/statusline-git.cjs",
+    "command": "node \"$HOME/.claude/bin/statusline-git.cjs\"",
     "padding": 2
   },
   "enabledPlugins": {

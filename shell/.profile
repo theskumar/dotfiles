@@ -11,7 +11,7 @@ case "$OSTYPE" in
 	freebsd*) . ~/.freebsd ;;
 esac
 
-. "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 # Ensure ~/.local/bin is on PATH
 export PATH="$HOME/.local/bin:$PATH"
