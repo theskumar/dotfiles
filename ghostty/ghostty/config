@@ -10,15 +10,13 @@ keybind = cmd+w=text:\x01\x63
 keybind = cmd+shift+w=text:\x01\x26
 # prefix + v  → vsplit
 keybind = cmd+d=text:\x01\x76
-# prefix + -  → split down (herdr split_horizontal default; prefix+s is
-# claimed by herdr's settings action and always wins that key, so don't
-# reuse it here — see docs/HERDR.md)
+# prefix + -  → split down
 keybind = cmd+shift+d=text:\x01\x2d
 # prefix + z  → zoom
 keybind = cmd+z=text:\x01\x7a
 # prefix + S  → choose-session
 keybind = cmd+s=text:\x01\x53
-# herdr: prefix + b → toggle sidebar
+# prefix + b → toggle sidebar (Rex)
 keybind = cmd+b=text:\x01\x62
 # prefix + Space → sesh picker
 keybind = cmd+p=text:\x01\x20
@@ -39,10 +37,10 @@ keybind = cmd+right=text:\x01\x4c
 keybind = cmd+[=text:\x01\x5b
 # prefix + ]  → next pane
 keybind = cmd+]=text:\x01\x5d
-# prefix + p  → previous window (tmux default; herdr's previous_tab default too)
+# prefix + p  → previous window (tmux default)
 # overrides ghostty's built-in cmd+shift+[ (previous_tab, ghostty-native tabs)
 keybind = cmd+shift+[=text:\x01\x70
-# prefix + n  → next window (tmux default; herdr's next_tab default too)
+# prefix + n  → next window (tmux default)
 # overrides ghostty's built-in cmd+shift+] (next_tab, ghostty-native tabs)
 keybind = cmd+shift+]=text:\x01\x6e
 # prefix + R  → reload tmux config

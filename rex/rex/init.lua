@@ -1,4 +1,4 @@
--- Rex config migrated from tmux, Herdr and Ghostty.
+-- Rex config migrated from tmux, Herdr (removed 2026-11-29) and Ghostty.
 
 -- Prefix: ctrl+a (tmux ^A, Herdr ctrl+a). Pass it through to programs.
 rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
@@ -34,7 +34,7 @@ rex.bind("repeat/.", "pane.resize", { amount = 20, direction = "right" })
 rex.bind("repeat/-", "pane.resize", { amount = 7, direction = "down" })
 rex.bind("repeat/=", "pane.resize", { amount = 7, direction = "up" })
 
--- Herdr (~/.config/herdr/config.toml)
+-- From the old Herdr config (Herdr removed 2026-11-29)
 rex.bind("ctrl+a>[", "pane.focus_previous")
 rex.bind("ctrl+a>]", "pane.focus_next")
 rex.bind("ctrl+a>ctrl+c", "client.tab.new")   -- also tmux `bind ^C new-window`
