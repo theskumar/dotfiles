@@ -11,12 +11,14 @@ if [[ -f "$HOME/.config/pi-pocket/env" ]]; then
     set -a; source "$HOME/.config/pi-pocket/env"; set +a
 fi
 
-# pi-claude-bridge preload registers the Claude provider in the Pocket server.
+# Claude comes from Pocket's own Anthropic sign-in. The pi-claude-bridge durable
+# provider is off; to try it again, set in ~/.config/pi-pocket/env:
+#   PI_POCKET_PRELOAD=$HOME/code/pi-claude-bridge/src/pocket-preload.ts
 # The launcher passes NODE_OPTIONS to the server child it spawns.
-preload="${PI_POCKET_PRELOAD:-$HOME/code/pi-claude-bridge/src/pocket-preload.ts}"
-if [[ -f "$preload" ]]; then
+preload="${PI_POCKET_PRELOAD:-}"
+if [[ -n "$preload" && -f "$preload" ]]; then
     export NODE_OPTIONS="--import $preload${NODE_OPTIONS:+ $NODE_OPTIONS}"
-else
+elif [[ -n "$preload" ]]; then
     print -u2 "pi-pocket: preload not found, starting without it: $preload"
 fi
 
