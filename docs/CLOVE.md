@@ -1,0 +1,97 @@
+# clove: copy-on-write git worktrees
+
+[clove](https://clove.fast) ([repo](https://github.com/pierre-borckmans/clove), MIT) keeps one **golden image** per repo: a worktree of the base branch with dependencies installed and `.env` files copied. `clove new <branch>` makes a copy-on-write clone of it (an APFS volume per clone on macOS), registers it as a normal git worktree, and reruns only the install steps whose lockfile changed since the golden commit.
+
+Adopted 2026-11-30 on rosey, next to worktrunk (`wt`), which stays installed.
+
+## Setup on this machine
+
+| Piece | Where |
+|-------|-------|
+| CLI | `brew "pierre-borckmans/tap/clove"` in `brew-manage/Brewfile` |
+| Shell integration (cd into new clones, load `CLOVE_*` env on cd, ~10 ms startup) | `zsh/.zshrc`, after the `wt` line |
+| Personal config, stowed to `~/.config/clove` | `clove/` package: `repos/<repo>.toml` holds per-repo overrides |
+| State (golden images, clone images, trash) | `~/.clove/` (not in dotfiles) |
+
+Onboard a repo once, from inside it:
+
+```shell
+clove config          # shows the detected steps (pnpm/uv/... per folder) and .env files it will copy
+clove init -y         # builds the golden image
+clove doctor          # checks image format, steps, golden freshness
+```
+
+Not done yet, and worth doing when clove sticks:
+
+- `clove service install`: a launchd agent that remounts clones after a reboot and refreshes stale golden images. Without it, run `clove mount --all-repos` after restarting.
+- `clove agents install`: writes clove instructions into `~/.pi/agent`, `~/.claude`, Codex and OpenCode config. Pi gets `clove_new`/`clove_list`/`clove_remove` tools; Claude Code's `--worktree` and subagent worktrees become clones.
+
+## Daily use
+
+```shell
+clove new feat/x            # branch (new, local or from origin); cds into it
+clove new pr:123            # a PR
+clove new feat/x -x pi      # and start an agent in it
+clove ls                    # clones with branch, changes, own disk
+clove rm feat-x             # to the trash for 7 days; `clove restore feat-x` brings it back
+clove update                # rebase the clone on the base, rerun changed steps
+clove checkpoint / rewind   # freeze and restore a clone's working state
+clove                       # terminal UI
+```
+
+Inside a clone, `CLOVE_PORT_OFFSET` (10, 20, ...) keeps dev servers apart: `PORT=$((3000 + CLOVE_PORT_OFFSET))`.
+
+## Measured on rosey (2026-11-30)
+
+macOS 27.0.1, clove 0.1.34, warm pnpm and uv caches. Baseline script: [`clove-baseline.sh`](clove-baseline.sh) (plain `git worktree add` plus the same 11 installs: 8 pnpm, 1 npm, 2 uv), run with `intercepted-commands` off PATH (see Gotchas).
+
+| | `git worktree add` + installs | `clove new` |
+|---|---|---|
+| Time to a usable worktree | 7.1 s | 0.3 s (spare clone claimed) |
+| Real disk per worktree (APFS free-space delta) | ~194 MB | ~7 MB |
+| One-time cost | none | `clove init` 28 s, golden image 3.5 GB |
+| Branch with 4 changed pnpm lockfiles | | 6.5 s, reran only those 4 installs |
+
+Proof the clone works: dashboard `uv run pytest` 2898 passed, `cli` typecheck clean and 50/50 tests, `git status` clean.
+
+`du` overstates worktree disk on APFS: pnpm and uv clone files from their caches, so a worktree that `du` calls 3.3 GB cost 194 MB. The golden image is its own volume, so it cannot share blocks with those caches: 3.5 GB once per repo.
+
+## Gotchas
+
+- **The `python` shim in `~/code/agent-stuff/intercepted-commands` stalls `uv sync` for 10 minutes** when the project needs a Python that uv does not manage (rosey's dashboard pins 3.15). uv asks each `python` on PATH for its version, the shim runs `uv run`, and that waits on the project lock the outer `uv sync` holds until uv's 300 s lock timeout, once for `python3` and once for `python`. It hits plain worktrees too, and the shim dir is on the login shell's PATH. Workaround until the shim is fixed: `uv python install 3.15`, or run installs with that dir off PATH.
+- **Nested project cap**: clove installs at most `nested_installs` projects per language (default 10) and installs none of that language past it, reported only in `clove status`/`clove doctor`. rosey sits at 9 JS projects, so `clove/clove/repos/rosey.toml` raises it to 20.
+- **Python venvs record absolute paths.** For uv projects clove relocates them into each clone (`move venvs`, ~150 ms) and skips `uv sync` while `uv.lock` is unchanged; the clone's `pytest` shebang pointed at the clone's own `.venv`. cargo `target/` does rebuild per clone.
+- **Submodules are not set up** in clones. None of rosey's worktrees used `rosey-actions` or `rosey-demo`; run `git submodule update --init` in a clone that needs them.
+- **One mounted volume per clone**, plus a spare clone kept mounted per repo. Mounts do not survive a reboot without the service.
+- **Tools that call `git worktree add` themselves still make plain worktrees**: pi-pocket (`~/code/pi-pocket/src/server/worktrees.ts`) and ultimate (`~/code/ultimate/extensions/workspaces/tree.ts`). They would need to call `clove new --json` in repos where `clove doctor` passes.
+
+## Why clove over the alternatives
+
+Compared 2026-11-30 by reading each repo:
+
+- **git-cow** (v0.1.0): refuses repos with `.gitmodules` and falls back to plain `git worktree add`, so it does nothing for rosey. Copies build output from your checkout instead of running installs, and skips `.env`.
+- **rift** (v0.0.13, "early software"): copies the whole folder including `.git`, so a workspace is a separate repo on a detached HEAD, not a worktree. Drops `node_modules`, `.venv`, `dist`, `build` by default. Good for forking uncommitted state; wrong shape for branch-to-PR work. Only OpenCode integration.
+- **worktrunk** (`wt`): hooks and `copy-ignored` reflink file by file, so time grows with file count. On a repo rosey's size the gap is small; it widens on big monorepos.
+- **Zed Delta**: the same copy-on-write idea, built into the Delta editor, not a standalone tool.
+
+## Other repos worth onboarding
+
+From a scan of `~/work` and `~/code` on 2026-11-30, ranked by worktree use and install weight:
+
+| Repo | Why | Watch for |
+|------|-----|-----------|
+| `~/work/fueled/cs-lewis-backend` | 7 worktrees, active, npm + uv at the root | 3 of its 7 worktrees have no deps installed, so check what a working clone needs |
+| `~/work/odyssey/odyssey-web` | 1.1 GB node_modules, Cursor made 6 agent worktrees | inactive since 2026-02 |
+| `~/work/skuup/skuup-services` | 732 MB node_modules, pnpm + 3 npm | inactive since 2026-09 |
+
+Skip: bare-layout repos (2ndfloor-backend, copa-backend), repos without lockfiles, and `ct-wordpress` (31 nested `package-lock.json`, over the cap unless `nested_installs` is raised).
+
+## Undo
+
+```shell
+clove rm --all && clove trash empty   # per repo, removes clones
+clove deinit                          # per repo, deletes the golden image and state
+brew uninstall clove
+```
+
+Then remove the `clove` line from `zsh/.zshrc` and `stow -D --target="$HOME/.config" clove`.

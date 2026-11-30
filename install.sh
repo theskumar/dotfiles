@@ -8,7 +8,7 @@ OS="$(uname -s)"
 
 COMMON=(shell zsh git vim tools ssh fonts claude)
 
-XDG=(starship tmux ghostty rex gh gh-dash lazygit jj mise sesh zed tmuxinator worktrunk helix karabiner newsboat yazi)
+XDG=(starship tmux ghostty rex gh gh-dash lazygit jj mise sesh zed tmuxinator worktrunk clove helix karabiner newsboat yazi)
 
 case "$OS" in
     Darwin)

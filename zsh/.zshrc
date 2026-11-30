@@ -98,6 +98,8 @@ eval "$(zoxide init zsh --cmd j)"
 eval "$(~/.local/bin/mise activate zsh --shims)"
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+# clove: cd into new clones, load each clone's CLOVE_* env on cd (~10 ms). See docs/CLOVE.md.
+if command -v clove >/dev/null 2>&1; then eval "$(command clove shell-init zsh)"; fi
 
 # ─── 8. Prompt ───────────────────────────────────────────────────────────────
 # Faded divider between command output and the next prompt.
@@ -125,3 +127,5 @@ lcl() { mise -C "$HOME/code/localLLM" run "$@"; }
 
 # Added by Antigravity CLI installer
 export PATH="/Users/theskumar/.local/bin:$PATH"
+
+

@@ -1,0 +1,4 @@
+# Personal clove overrides for Fueled/rosey (~/.config/clove/repos/rosey.toml).
+# rosey has 9 JS projects in subfolders (8 pnpm + 1 npm, no root lockfile). clove installs at most
+# `nested_installs` per language (default 10) and installs NONE of a language past that, so leave headroom.
+nested_installs = 20

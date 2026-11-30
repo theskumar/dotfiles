@@ -98,6 +98,7 @@ stow -D shell
 | `gh-dash` | GitHub dashboard layout |
 | `jj` | Jujutsu VCS config (user, editor, git backend) + jjui TUI config |
 | `worktrunk` | Git worktree path templates |
+| `clove` | clove per-repo overrides (`repos/<repo>.toml`); see [CLOVE.md](docs/CLOVE.md) |
 
 ### macOS specific
 
@@ -140,6 +141,7 @@ Guides and references in `docs/`:
 | [NEWSBOAT.md](docs/NEWSBOAT.md) | Newsboat RSS reader |
 | [MOSH.md](docs/MOSH.md) | Mosh mobile shell setup and usage |
 | [PI-TREE.md](docs/PI-TREE.md) | Pi agent tree, branch, and fork workflows |
+| [CLOVE.md](docs/CLOVE.md) | clove copy-on-write worktrees: setup, rosey measurements, gotchas |
 
 ## Notes
 
