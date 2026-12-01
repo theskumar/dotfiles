@@ -14,6 +14,13 @@ Adopted 2026-11-30 on rosey, next to worktrunk (`wt`), which stays installed.
 | State (golden images, clone images, trash) | `~/.clove/` (not in dotfiles) |
 | Agent setup (`clove agents install`) | run `docs/clove-agents-install.sh`, again after each `brew upgrade clove` |
 | Block `git worktree add` for pi agents in managed repos | `~/code/agent-stuff/extensions/clove-guard.ts` (`PI_CLOVE_GUARD=0` disables) |
+| Background service (installed 2026-12-01) | `~/Library/LaunchAgents/dev.clove.{mount,refresh,prs}.plist`, logs in `~/.clove/logs/` |
+
+The service's three launchd jobs, all low-priority:
+
+- **mount**, at login: remounts every clone (each is its own volume; a reboot leaves the folders empty) and refills the spare, the premounted clone that makes `clove new` ~0.3 s.
+- **refresh**, when a managed repo's `.git/FETCH_HEAD` changes (any fetch or pull) and every 4 h: `clove refresh --all-repos --if-stale`. Builds the next golden generation on a copy, reruns only steps whose inputs changed, swaps it in; clones are untouched. Stale = a step's inputs changed, 24 h old, or 100 commits behind. First run on rosey: 42.5 s, 6 of 11 steps.
+- **prs**, every minute: PR state per clone, for the agents' attention lines. Deletes merged clones only with `prune.auto = true` (off).
 
 Onboard a repo once, from inside it:
 
@@ -23,9 +30,7 @@ clove init -y         # builds the golden image
 clove doctor          # checks image format, steps, golden freshness
 ```
 
-Not done yet, and worth doing when clove sticks:
-
-- `clove service install`: a launchd agent that remounts clones after a reboot and refreshes stale golden images. Without it, run `clove mount --all-repos` after restarting.
+Run `clove init` and `clove deinit` from your own terminal, not from a pi agent: see the PATH gotcha.
 
 ## Daily use
 
@@ -81,6 +86,7 @@ Proof the clone works: dashboard `uv run pytest` 2898 passed, `cli` typecheck cl
 - **Submodules are not set up** in clones. None of rosey's worktrees used `rosey-actions` or `rosey-demo`; run `git submodule update --init` in a clone that needs them.
 - **`clove adopt` keeps tracked and untracked changes, not ignored files.** It stashes changes (untracked too), detaches the old worktree, makes the clone at `<repo>.clove/<name>/rosey`, applies the stash, then `git worktree remove`s the old folder. Ignored files there (local `rosey_dashboard.db`, a custom `memory/.env.memory`, Terraform `terraform.tfvars`/`.env.terraform`/`backend.hcl`) are deleted, and the clone gets the golden's copies instead. Back them up first and copy them into the clone after. Detached and locked worktrees are refused. The path changes, so pi sessions recorded under the old path stay on disk but `pi -c` in the clone starts fresh.
 - **Removing a plain worktree has no trash.** `clove rm` on a worktree clove didn't make, and a manual `clove prune`, run `git worktree remove`: ignored files go for good. Only clones go to the 7-day trash. The service's auto-prune touches clones only, never plain worktrees.
+- **The service jobs run with the PATH of whoever last wrote them.** `clove service install`, `init`, `deinit` and clove's self-upgrade all rewrite the plists with the caller's `$PATH`. From a pi agent that puts `agent-stuff/intercepted-commands` (the python shim above) first, and a background refresh can stall on `uv sync`. Check: `grep -l intercepted-commands ~/Library/LaunchAgents/dev.clove.*.plist` prints nothing. Fix: `env -i HOME=$HOME USER=$USER TERM=xterm-256color SHELL=/bin/zsh /bin/zsh -lic 'clove service install'` (ignore the `zle` warning).
 - **One mounted volume per clone**, plus a spare clone kept mounted per repo. Mounts do not survive a reboot without the service.
 - **Tools that call `git worktree add` themselves still make plain worktrees**: pi-pocket (`~/code/pi-pocket/src/server/worktrees.ts`), ultimate (`~/code/ultimate/extensions/workspaces/tree.ts`) and pi-web. They would need to call `clove new --json` in repos where `clove doctor` passes.
 
@@ -110,6 +116,7 @@ Skip: bare-layout repos (2ndfloor-backend, copa-backend), repos without lockfile
 ```shell
 clove agents remove                   # fails on the two symlinks: delete the clove:begin..end block
                                       # and the 4 clove hooks from those files by hand
+clove service uninstall               # the three launchd jobs
 clove rm --all && clove trash empty   # per repo, removes clones
 clove deinit                          # per repo, deletes the golden image and state
 brew uninstall clove
