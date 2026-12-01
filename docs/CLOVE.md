@@ -12,6 +12,8 @@ Adopted 2026-11-30 on rosey, next to worktrunk (`wt`), which stays installed.
 | Shell integration (cd into new clones, load `CLOVE_*` env on cd, ~10 ms startup) | `zsh/.zshrc`, after the `wt` line |
 | Personal config, stowed to `~/.config/clove` | `clove/` package: `repos/<repo>.toml` holds per-repo overrides |
 | State (golden images, clone images, trash) | `~/.clove/` (not in dotfiles) |
+| Agent setup (`clove agents install`) | run `docs/clove-agents-install.sh`, again after each `brew upgrade clove` |
+| Block `git worktree add` for pi agents in managed repos | `~/code/agent-stuff/extensions/clove-guard.ts` (`PI_CLOVE_GUARD=0` disables) |
 
 Onboard a repo once, from inside it:
 
@@ -24,7 +26,6 @@ clove doctor          # checks image format, steps, golden freshness
 Not done yet, and worth doing when clove sticks:
 
 - `clove service install`: a launchd agent that remounts clones after a reboot and refreshes stale golden images. Without it, run `clove mount --all-repos` after restarting.
-- `clove agents install`: writes clove instructions into `~/.pi/agent`, `~/.claude`, Codex and OpenCode config. Pi gets `clove_new`/`clove_list`/`clove_remove` tools; Claude Code's `--worktree` and subagent worktrees become clones.
 
 ## Daily use
 
@@ -40,6 +41,22 @@ clove                       # terminal UI
 ```
 
 Inside a clone, `CLOVE_PORT_OFFSET` (10, 20, ...) keeps dev servers apart: `PORT=$((3000 + CLOVE_PORT_OFFSET))`.
+
+## Agents
+
+Installed 2026-12-01. In repos clove manages:
+
+| Agent | Gets | New worktrees |
+|-------|------|---------------|
+| pi | `clove_new`/`clove_list`/`clove_remove` tools and a system-prompt hint (`~/.pi/agent/extensions/clove.js`), skill, `AGENTS.md` block; `clove-guard.ts` blocks bash `git worktree add` | clones |
+| Claude Code | `WorktreeCreate`/`WorktreeRemove` hooks, skill, `CLAUDE.md` block | `--worktree` and subagent worktrees: clones. A Bash `git worktree add` is asked against, not blocked |
+| Codex | `~/.codex/AGENTS.md` block | asked only |
+
+Still plain: pi-web agent worktrees, pi subagents with `isolation: worktree`, pi-pocket, ultimate, `wt`, and `git worktree add` typed by hand. They call git directly.
+
+- **Use the script, not `clove agents install`.** clove refuses to write through a symlink, and `~/.claude/settings.json` (dotfiles) and `~/.pi/agent/AGENTS.md` (agent-stuff) are symlinks. The script runs it against a temp HOME and copies the result back. Commit only clove's lines in those two repos.
+- **`clove agents status` shows both symlinked files as `outdated`** whatever they hold: it doesn't read symlinks. The other five rows should say `installed`.
+- **Claude Code runs `clove hook attention` after every tool call** (`PostToolUse`) and on each prompt: one line when a clone's PR fails checks, gets change requests, conflicts or merges.
 
 ## Measured on rosey (2026-11-30)
 
@@ -65,7 +82,7 @@ Proof the clone works: dashboard `uv run pytest` 2898 passed, `cli` typecheck cl
 - **`clove adopt` keeps tracked and untracked changes, not ignored files.** It stashes changes (untracked too), detaches the old worktree, makes the clone at `<repo>.clove/<name>/rosey`, applies the stash, then `git worktree remove`s the old folder. Ignored files there (local `rosey_dashboard.db`, a custom `memory/.env.memory`, Terraform `terraform.tfvars`/`.env.terraform`/`backend.hcl`) are deleted, and the clone gets the golden's copies instead. Back them up first and copy them into the clone after. Detached and locked worktrees are refused. The path changes, so pi sessions recorded under the old path stay on disk but `pi -c` in the clone starts fresh.
 - **Removing a plain worktree has no trash.** `clove rm` on a worktree clove didn't make, and a manual `clove prune`, run `git worktree remove`: ignored files go for good. Only clones go to the 7-day trash. The service's auto-prune touches clones only, never plain worktrees.
 - **One mounted volume per clone**, plus a spare clone kept mounted per repo. Mounts do not survive a reboot without the service.
-- **Tools that call `git worktree add` themselves still make plain worktrees**: pi-pocket (`~/code/pi-pocket/src/server/worktrees.ts`) and ultimate (`~/code/ultimate/extensions/workspaces/tree.ts`). They would need to call `clove new --json` in repos where `clove doctor` passes.
+- **Tools that call `git worktree add` themselves still make plain worktrees**: pi-pocket (`~/code/pi-pocket/src/server/worktrees.ts`), ultimate (`~/code/ultimate/extensions/workspaces/tree.ts`) and pi-web. They would need to call `clove new --json` in repos where `clove doctor` passes.
 
 ## Why clove over the alternatives
 
@@ -91,9 +108,11 @@ Skip: bare-layout repos (2ndfloor-backend, copa-backend), repos without lockfile
 ## Undo
 
 ```shell
+clove agents remove                   # fails on the two symlinks: delete the clove:begin..end block
+                                      # and the 4 clove hooks from those files by hand
 clove rm --all && clove trash empty   # per repo, removes clones
 clove deinit                          # per repo, deletes the golden image and state
 brew uninstall clove
 ```
 
-Then remove the `clove` line from `zsh/.zshrc` and `stow -D --target="$HOME/.config" clove`.
+Then remove the `clove` line from `zsh/.zshrc`, `stow -D --target="$HOME/.config" clove`, and `extensions/clove-guard.ts` from agent-stuff.
