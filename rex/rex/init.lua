@@ -77,3 +77,18 @@ rex.action{
   end,
 }
 rex.bind("cmd+j", "lazygit")
+
+-- rex-extrakto: fzf popup to grab URLs/paths/words from the pane (tmux-extrakto prefix+Tab).
+-- Cloned to ~/.config/rex/plugins/rex-extrakto by install.sh.
+do
+  local dir = os.getenv("HOME") .. "/.config/rex/plugins/rex-extrakto"
+  local ok, extrakto = pcall(dofile, dir .. "/init.lua")
+  if ok then
+    extrakto.setup({
+      path     = dir,
+      key      = "ctrl+a>tab",   -- all filters
+      url_key  = "ctrl+a>u",     -- URLs
+      osc8_key = "ctrl+a>o",     -- OSC 8 hyperlinks
+    })
+  end
+end

@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Usage: ./install.sh [--update]
+#   (default)  stow packages, install missing third-party plugins; no upgrades
+#   --update   also pull/upgrade third-party plugins (rex-extrakto, yazi)
+UPDATE=0
+for arg in "$@"; do
+    case "$arg" in
+        --update) UPDATE=1 ;;
+        -h|--help) sed -n '4,6p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "Unknown option: $arg (try --help)" >&2; exit 1 ;;
+    esac
+done
+
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DOTFILES"
 
@@ -55,8 +67,25 @@ if [ ! -f "$HOME/.gitignore" ]; then
 fi
 
 if command -v ya >/dev/null 2>&1 && [ -f "$HOME/.config/yazi/package.toml" ]; then
-    echo "==> Installing yazi plugins"
-    ya pkg install || true
+    if [ "$UPDATE" = 1 ]; then
+        echo "==> Upgrading yazi plugins"
+        ya pkg upgrade || true
+    else
+        echo "==> Installing yazi plugins"
+        ya pkg install || true
+    fi
+fi
+
+REX_EXTRAKTO="$HOME/.config/rex/plugins/rex-extrakto"
+if command -v git >/dev/null 2>&1; then
+    if [ ! -d "$REX_EXTRAKTO/.git" ]; then
+        echo "==> Installing rex-extrakto plugin"
+        git clone -q https://github.com/iloveitaly/rex-extrakto.git "$REX_EXTRAKTO" || true
+    elif [ "$UPDATE" = 1 ]; then
+        echo "==> Updating rex-extrakto plugin"
+        git -C "$REX_EXTRAKTO" pull -q --ff-only || echo "    skipped: local changes or diverged history"
+    fi
+    command -v rex >/dev/null 2>&1 && rex config reload >/dev/null 2>&1 || true
 fi
 
 echo "==> Done. Run 'source ~/.zshrc' to reload shell."

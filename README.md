@@ -44,7 +44,15 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` stows all packages to `$HOME` and `$HOME/.config` based on your OS.
+`install.sh` stows all packages to `$HOME` and `$HOME/.config` based on your OS, and installs any missing third-party plugins (rex-extrakto, yazi packages). It never upgrades them, so rerunning it is safe.
+
+### Updating plugins
+
+```shell
+./install.sh --update
+```
+
+This pulls rex-extrakto, runs `ya pkg upgrade` for yazi, and reloads Rex. Commit the resulting `yazi/yazi/package.toml` change, since it pins the new revisions.
 
 ### Installing a single package
 
@@ -88,7 +96,7 @@ stow -D shell
 | `tmuxinator` | Project layouts |
 | `mise` | Global tool versions config |
 | `helix` | config.toml (editor settings, theme, keybinds), languages.toml (LSPs, formatters) |
-| `rex` | init.lua (keybindings, custom actions such as the Cmd+J lazygit popup) |
+| `rex` | init.lua (keybindings, custom actions such as the Cmd+J lazygit popup, [rex-extrakto](https://github.com/iloveitaly/rex-extrakto) on `ctrl+a` `tab`/`u`/`o`) |
 
 ### Git and dev tools (XDG)
 
