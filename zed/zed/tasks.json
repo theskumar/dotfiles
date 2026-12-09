@@ -163,6 +163,16 @@
     "shell": "system",
   },
   {
+    "label": "Open GitHub repo",
+    "command": "gh repo view -w",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": true,
+    "reveal": "never",
+    "hide": "always",
+    "shell": "system",
+    "tags": ["repo", "view"],
+  },
+  {
     "label": "Gist: List",
     "command": "gist-sync",
     "args": ["list"],

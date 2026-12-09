@@ -1,4 +1,26 @@
 {
+  "ssh_connections": [
+    {
+      "host": "nas",
+      "username": "dev",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/volume1/code/cowork-kb"
+          ]
+        },
+        {
+          "paths": [
+            "/volume1/code/personal-kb"
+          ]
+        }
+      ]
+    }
+  ],
+  "git": {
+    "diff_base": "default_branch"
+  },
   "ui_font_size": 18.0,
   "disable_ai": false,
   "diff_view_style": "split",
