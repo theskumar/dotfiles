@@ -460,11 +460,12 @@ function nb-add() {
     | grep -oiE 'href="[^"]+"' \
     | sed 's/href="//;s/"//' \
     | while read -r href; do
-        # Resolve relative URLs
+        # Resolve relative URLs. Patterns open with "(" so bash, parsing
+        # this inside $(...), does not take the ")" as the end of it.
         case "$href" in
-          http*) echo "$href" ;;
-          /*)    echo "${base}${href}" ;;
-          *)     echo "${url%/}/${href}" ;;
+          (http*) echo "$href" ;;
+          (/*)    echo "${base}${href}" ;;
+          (*)     echo "${url%/}/${href}" ;;
         esac
       done \
     | sort -u)
