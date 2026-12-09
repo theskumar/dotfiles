@@ -31,6 +31,10 @@ _brew_opt="${HOMEBREW_PREFIX:-/opt/homebrew}/opt"
 export PATH="$_brew_opt/coreutils/libexec/gnubin:$_brew_opt/findutils/libexec/gnubin:$_brew_opt/grep/libexec/gnubin:$_brew_opt/curl/bin:$PATH"
 unset _brew_opt
 
+# Aliases and functions below are for a person at a terminal; agent shells
+# (no TTY) stop here. See ~/.profile.
+[ -t 0 ] && [ -t 1 ] || return 0
+
 # ---[ aliases ]---------------------------------------------------------
 alias o="open"
 alias oo="open ."
@@ -39,7 +43,7 @@ alias oo="open ."
 alias afk="/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend"
 
 # add a poor facsimile for Linux's `free` if we're on Mac OS
-if ! type free > /dev/null 2>&1 && [[ "$(uname -s)" == 'Darwin' ]]
+if ! type free > /dev/null 2>&1
 then
   alias free="top -s 0 -l 1 -pid 0 -stats pid | grep '^PhysMem: ' | cut -d : -f 2- | tr ',' '\n'"
 fi

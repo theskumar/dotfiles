@@ -1,22 +1,27 @@
-# Load ~/.extra, ~/.exports, ~/.aliases and ~/.functions
-# ~/.extra can be used for settings you don’t want to commit
-for file in ~/.{exports,aliases,functions,extra}; do
-	[ -r "$file" ] && source "$file"
+# Env for every shell: ~/.exports, ~/.extra (settings you don't want to commit)
+# and the OS file. No forks here: agents start many shells.
+for file in ~/.exports ~/.extra; do
+	[ -r "$file" ] && . "$file"
 done
 unset file
 
-# Detect and load OS specific settigs
-platform='unknown'
-unamestr=`uname`
-if [[ "$unamestr" == 'Linux' ]]; then
-   source ~/.linux
-elif [[ "$unamestr" == 'FreeBSD' ]]; then
-   source ~/.freebsd
-elif [[ "$unamestr" == 'Darwin' ]]; then
-   source ~/.osx
-fi
+case "$OSTYPE" in
+	darwin*) . ~/.osx ;;
+	linux*) . ~/.linux ;;
+	freebsd*) . ~/.freebsd ;;
+esac
 
 . "$HOME/.cargo/env"
 
 # Ensure ~/.local/bin is on PATH
 export PATH="$HOME/.local/bin:$PATH"
+
+# Aliases and functions are for a person at a terminal. Coding agents start
+# shells without one (Claude Code snapshots ~/.zshrc, editors run `zsh -ilc` to read env) and
+# need the real commands, so they stop here.
+[ -t 0 ] && [ -t 1 ] || return 0
+
+for file in ~/.aliases ~/.functions; do
+	[ -r "$file" ] && . "$file"
+done
+unset file

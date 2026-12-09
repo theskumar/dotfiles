@@ -39,14 +39,12 @@ alias gitconfig="e ~/.gitconfig"
 alias ports='sudo netstat -vatnp'
 alias ez='e ~/.zshrc'
 alias sz='source ~/.zshrc'
-alias cc='claude'
 
 # ------------------------------------------------------------------------------
 # | Shorter Commands                                                           |
 # ------------------------------------------------------------------------------
 alias dl="cd ~/Downloads"
 alias dt="cd ~/Desktop"
-alias w="cd ~/work"
 alias g="git"
 alias gg="lazygit"
 alias s="cursor"
@@ -54,18 +52,42 @@ alias e="zed"
 alias rf='rm -rf'
 alias q="exit"
 alias :q="exit"
-alias t="tmux"
 
-alias dc="docker-compose"
 alias d="docker"
 alias lgd="lazydocker"
 
-
-# Detect which `ls` flavor is in use
-if ls --color > /dev/null 2>&1; then # GNU `ls`
-    colorflag="--color"
-else # OS X `ls`
-    colorflag="-G"
+# ------------------------------------------------------------------------------
+# | Aliases that shadow real commands                                          |
+# ------------------------------------------------------------------------------
+# Indented on purpose: pi's shellCommandPrefix (~/.pi/agent/settings.json) evals
+# only lines that start with `alias`, so agents in pi keep the real `cc`, `du`,
+# `ls`. The test keeps them out of any other shell without a terminal.
+if [ -t 1 ]; then
+  # GNU ls (Linux, coreutils' gnubin on macOS) takes --color=auto, BSD ls -G.
+  # `auto` keeps color codes out of pipes.
+  case "$OSTYPE:$(command -v ls)" in
+    darwin*:/bin/ls | freebsd*) colorflag="-G" ;;
+    *) colorflag="--color=auto" ;;
+  esac
+  alias ls="command ls ${colorflag}"
+  # GREP_OPTIONS is deprecated; `auto` keeps color codes out of pipes.
+  alias grep='grep --color=auto'
+  alias cc='claude --dangerously-skip-permissions'
+  alias w="cd ~/work"
+  alias dc="docker-compose"
+  alias gc='git commit -m'
+  alias grm="git status | grep deleted | awk '{print \$3}' | xargs git rm"
+  alias df='df -h'
+  alias du='du -hs'
+  alias halt='sudo shutdown -h now'
+  alias reboot='sudo reboot'
+  # Enhanced WHOIS lookups
+  alias whois="whois -h whois-servers.net"
+  # IP addresses
+  alias ip="curl ipinfo.io/ip"
+  # Mosh: survives roaming and sleep, low latency over flaky links. UTF-8
+  # locale on the server.
+  alias mosh='mosh --predict=adaptive --server="mosh-server new -s -l LANG=en_US.UTF-8"'
 fi
 
 # List directory contents
@@ -75,13 +97,6 @@ alias ltree="eza --tree --level=2  --icons --git"
 
 # List only directories
 alias lsd="ls -lF ${colorflag} | grep --color=never '^d'"
-
-# Always use color output for `ls`
-alias ls="command ls ${colorflag}"
-
-# Color grep matches in interactive use only (GREP_OPTIONS is deprecated
-# and leaks color codes into piped/scripted output)
-alias grep='grep --color=auto'
 
 # ------------------------------------------------------------------------------
 # | Git Commands                                                               |
@@ -97,13 +112,11 @@ alias gp='git push'
 alias gap='git add -p; git commit -v; git status -sb'
 alias gd='git diff'
 alias gdc='git diff --cached'
-alias gc='git commit -m'
 alias gca='git commit -a'
 # alias ga='git add'
 alias gco='git checkout'
 alias gb='git branch -va'
 alias gs='git status -sb' # upgrade your git if -sb breaks for you. it's fun.
-alias grm="git status | grep deleted | awk '{print \$3}' | xargs git rm"
 alias gaa='git add :/; git status -sb'
 
 # Extra git shortcuts (previously inherited from OMZ git plugin)
@@ -118,11 +131,6 @@ alias gss='git status --short'
 # | Network                                                                    |
 # ------------------------------------------------------------------------------
 
-# Enhanced WHOIS lookups
-alias whois="whois -h whois-servers.net"
-
-# IP addresses
-alias ip="curl ipinfo.io/ip"
 alias localip='ipconfig getifaddr en0'
 
 # Show active network interfaces
@@ -140,13 +148,6 @@ alias gurl="curl --compressed"
 
 # Recursively delete `.DS_Store` files
 alias cleanup="find . -name '*.DS_Store' -type f -ls -delete"
-
-
-alias df='df -h'
-alias du='du -hs'
-
-alias halt='sudo shutdown -h now'
-alias reboot='sudo reboot'
 
 alias -g G='| grep'
 alias -g L='| less'
@@ -170,6 +171,35 @@ alias starwars="telnet towel.blinkenlights.nl"
 # pi agent commit with haiku
 alias pi-commit='pi --print --model claude-haiku-4 --skill /Users/theskumar/code/agent-stuff/skills/commit/SKILL.md "commit"'
 
+# Mosh (the `mosh` alias is with the shadowing aliases above)
+alias mosh-pin='mosh -p 60001 --predict=adaptive'   # pin a single UDP port (handy for firewalls)
+
 # Newsboat
 alias nb='newsboat'                                                     # launch newsboat
 alias nb-idle='~/.config/newsboat/scripts/newsboat-idlefeeds.sh'        # list feeds idle > 6 months
+
+# Expose a local port to the public internet via Tailscale Funnel.
+#   expose            # port 8000 (default)
+#   expose 3000       # port 3000
+#   expose off        # tear down all funnel/serve config
+# Runs in the foreground: Ctrl-C stops it, or run `expose off` from elsewhere.
+# tailscale funnel prints the public https URL when it starts.
+# Override the CLI path with $TAILSCALE if it lives somewhere odd.
+expose() {
+  local ts=${TAILSCALE:-$(command -v tailscale 2>/dev/null)}
+  [ -n "$ts" ] || ts="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+  [ -x "$ts" ] || { echo "expose: tailscale CLI not found (set \$TAILSCALE)" >&2; return 1; }
+
+  if [ "$1" = off ] || [ "$1" = stop ]; then
+    "$ts" serve reset && echo "expose: funnel torn down"
+    return
+  fi
+
+  local port=${1:-8000}
+  if command -v curl >/dev/null 2>&1 &&
+     ! curl -sf -o /dev/null "http://127.0.0.1:${port}/"; then
+    echo "expose: warning — nothing answering on localhost:${port} yet" >&2
+  fi
+  echo "expose: PUBLIC on the internet while this runs — Ctrl-C or 'expose off' to stop." >&2
+  "$ts" funnel "$port"
+}
