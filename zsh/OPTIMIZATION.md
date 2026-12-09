@@ -57,7 +57,7 @@ for agent shells:
 | Command-shadowing aliases are TTY-only | `cc` (was `claude --dangerously-skip-permissions`), `du -hs`, `df -h`, `ls`, `grep`, `w`, `dc`, `gc`, `grm`, `whois`, `ip`, `mosh`, `halt`, `reboot`. Indented in `.aliases`, so pi's `shellCommandPrefix` (evals `^alias` lines) skips them. |
 | `ls` color fix | `--color` (always) leaked ANSI codes into 39 of 76 Claude Code `ls` outputs. Now `--color=auto`, picked after gnubin is on PATH (BSD `-G` used to hit GNU ls in fresh shells). |
 | bun completion after compinit | `~/.bun/_bun` ran a full `compinit` at startup (~30 ms) and rewrote `.zcompdump` every shell. Now sourced in `_after_compinit`. |
-| `_cache_eval` for zoxide, wt, clove, starship | Output cached in `~/.cache/zsh`, rebuilt when the binary or `.zshrc` is newer. clove's nested `COMPLETE=zsh clove` and starship's `PROMPT2` fork are baked into the cache. |
+| `_cache_eval` for zoxide, clove, starship | Output cached in `~/.cache/zsh`, rebuilt when the binary or `.zshrc` is newer. clove's nested `COMPLETE=zsh clove` and starship's `PROMPT2` fork are baked into the cache. |
 | uv completion as autoloaded `_uv` | `~/.cache/zsh/completions/_uv` on fpath; was a 70 ms eval per shell. |
 | mise shims as a plain PATH entry | `mise activate --shims` only printed `export PATH=...shims:$PATH`. |
 | `.zprofile` tracked, `brew shellenv` written out | Saved ~15 ms per login shell; Codex runs `/bin/zsh -lc` per command (it never reads `.zshrc`). |

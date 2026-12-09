@@ -139,7 +139,6 @@ source ~/.zsh/lib/completions.zsh
 [[ -f /opt/homebrew/opt/fzf/shell/completion.zsh ]] && source /opt/homebrew/opt/fzf/shell/completion.zsh
 
 _cache_eval zoxide zoxide 'zoxide init zsh --cmd j'
-_cache_eval wt wt 'command wt config shell init zsh'
 # clove: cd into new clones, load each clone's CLOVE_* env on cd. See docs/CLOVE.md.
 # Its init sources `COMPLETE=zsh clove` at load time; the cache stores that
 # output in place of the call.

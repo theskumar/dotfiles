@@ -2,7 +2,7 @@
 
 [clove](https://clove.fast) ([repo](https://github.com/pierre-borckmans/clove), MIT) keeps one **golden image** per repo: a worktree of the base branch with dependencies installed and `.env` files copied. `clove new <branch>` makes a copy-on-write clone of it (an APFS volume per clone on macOS), registers it as a normal git worktree, and reruns only the install steps whose lockfile changed since the golden commit.
 
-Adopted 2026-11-30 on rosey, next to worktrunk (`wt`), which stays installed.
+Adopted 2026-11-30 on rosey. It replaced worktrunk (`wt`), which was removed on 2026-12-09.
 
 ## Setup on this machine
 

@@ -105,7 +105,6 @@ stow -D shell
 | `gh` | GitHub CLI config (aliases) |
 | `gh-dash` | GitHub dashboard layout |
 | `jj` | Jujutsu VCS config (user, editor, git backend) + jjui TUI config |
-| `worktrunk` | Git worktree path templates |
 | `clove` | clove per-repo overrides (`repos/<repo>.toml`); see [CLOVE.md](docs/CLOVE.md) |
 
 ### macOS specific
