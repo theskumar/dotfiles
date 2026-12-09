@@ -3,6 +3,8 @@
     "enabled": false
   },
   "provider": {
-    "plan": "max"
+    "plan": "max",
+    "longContextExtraUsage": false,
+    "systemPromptMode": "replace"
   }
 }

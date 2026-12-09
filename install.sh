@@ -25,7 +25,7 @@ XDG=(starship tmux ghostty rex gh gh-dash lazygit jj mise sesh zed tmuxinator wo
 case "$OS" in
     Darwin)
         OS_PKGS=(macos)
-        XDG+=(omniwm pi-web)
+        XDG+=(omniwm pi-web pi-pocket)
         ;;
     Linux)
         OS_PKGS=(linux)
@@ -59,6 +59,12 @@ stow --target="$HOME/.config" --restow "${XDG[@]}"
 if [ ${#OS_PKGS[@]} -gt 0 ]; then
     echo "==> Stowing OS-specific packages ($OS)"
     stow --target="$HOME" --restow "${OS_PKGS[@]}"
+fi
+
+if command -v brew >/dev/null 2>&1; then
+    echo "==> Setting up Homebrew tap"
+    brew tap theskumar/tap 2>/dev/null || true
+    brew trust theskumar/tap 2>/dev/null || true
 fi
 
 if [ ! -f "$HOME/.gitignore" ]; then

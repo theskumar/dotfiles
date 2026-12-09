@@ -1,4 +1,5 @@
 {
+  "syncClaudeAiSkills": false,
   "attribution": {
     "commit": ""
   },
@@ -107,6 +108,7 @@
     }
   },
   "outputStyle": "simple-english",
+  "feedbackDrafts": "off",
   "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5": {
@@ -117,12 +119,11 @@
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
   "autoMemoryEnabled": false,
+  "showThinkingSummaries": true,
   "skipDangerousModePermissionPrompt": true,
-  "theme": "light-ansi",
+  "theme": "light",
   "verbose": false,
   "preferredNotifChannel": "notifications_disabled",
   "autoCompactEnabled": false,
-  "terminalProgressBarEnabled": false,
-  "feedbackDrafts": "off",
-  "syncClaudeAiSkills": false
+  "terminalProgressBarEnabled": false
 }

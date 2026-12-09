@@ -9,6 +9,7 @@ path=(
   "$HOME/bin"
   "$HOME/dotfiles/bin"
   "$HOME/.local/bin"
+  "$PNPM_HOME/bin"
   "$PNPM_HOME"
   $path
 )
