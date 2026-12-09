@@ -149,12 +149,15 @@ alias gurl="curl --compressed"
 # Recursively delete `.DS_Store` files
 alias cleanup="find . -name '*.DS_Store' -type f -ls -delete"
 
-alias -g G='| grep'
-alias -g L='| less'
-alias -g H='| head'
-alias -g T='| tail'
-alias -g Y='| xclip && xclip -o | xclip -se c'
-alias -g R='$(git rev-parse --show-toplevel 2> /dev/null)'
+# Global aliases are zsh-only; bash rejects `alias -g`.
+if [ -n "$ZSH_VERSION" ]; then
+  alias -g G='| grep'
+  alias -g L='| less'
+  alias -g H='| head'
+  alias -g T='| tail'
+  alias -g Y='| xclip && xclip -o | xclip -se c'
+  alias -g R='$(git rev-parse --show-toplevel 2> /dev/null)'
+fi
 
 # ------------------------------------------------------------------------------
 # | Other                                                                      |
