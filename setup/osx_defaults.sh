@@ -560,6 +560,16 @@ killall mds > /dev/null 2>&1
 # Disable indexing on all volumes (TinyCast replaces Spotlight).
 # Re-enable with `sudo mdutil -a -i on`.
 sudo mdutil -a -i off > /dev/null
+# spotlightknowledged (Siri / Apple Intelligence semantic index) ignores mdutil
+# and can burn a core for hours. Disable its per-user launchd services; SIP
+# blocks bootout, so they stop at next login (the pkill below stops them now).
+# Re-enable with `launchctl enable gui/$(id -u)/<label>`.
+for label in com.apple.spotlightknowledged \
+             com.apple.spotlightknowledged.updater \
+             com.apple.spotlightknowledged.importer; do
+    launchctl disable "gui/$(id -u)/$label"
+done
+pkill -f spotlightknowledged 2>/dev/null || true
 
 ###############################################################################
 # Terminal & iTerm 2                                                          #
