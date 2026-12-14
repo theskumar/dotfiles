@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # omniwm/setup-rules.sh
 #
-# Applies one-time OmniWM window rules that cannot live in settings.toml.
-# (settings.toml only supports min-size constraints; float/tile rules are
-# persisted by OmniWM's IPC layer and survive across restarts.)
-#
-# Run once after a fresh install or after resetting OmniWM's state.
+# Applies OmniWM float rules over IPC.
+# Since the Luau config migration these rules are stored in settings.luau
+# (appRules, layout = "float"), so a stowed install already has them. Keep this
+# only to re-apply them after resetting OmniWM's state.
 # Safe to re-run — upgrades existing "auto" rules to "float", skips rules
 # already set to "float".
 #
@@ -20,7 +19,7 @@ set -euo pipefail
 check_ipc() {
   if ! omniwmctl ping &>/dev/null; then
     echo "✗ Cannot reach OmniWM IPC." >&2
-    echo "  Make sure OmniWM is running and ipcEnabled = true in settings.toml." >&2
+    echo "  Make sure OmniWM is running and ipcEnabled = true in settings.luau." >&2
     exit 1
   fi
 }
