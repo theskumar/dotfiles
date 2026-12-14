@@ -1,35 +1,18 @@
 ## Project
 
-Dotfiles managed with GNU Stow. Each top-level directory is a stow package.
+Dotfiles managed with GNU Stow. `install.sh` is the entry point and the source of truth for packages: `COMMON` stows to `$HOME`, `XDG` to `$HOME/.config`, `OS_PKGS` per OS. Add a new package to the right array.
 
 ## Structure
 
-- Packages targeting `$HOME`: shell, zsh, git, vim, tools, ssh, fonts, macos, linux, freebsd, xmonad
-- Packages targeting `$HOME/.config`: ghostty, rex, gh, gh-dash, lazygit, mise, sesh, zed, omniwm, starship, tmux, tmuxinator, clove
-- `karabiner/` targets `$HOME/.config` (plain JSON, no build step)
-- `bin/` is not stowed (added to PATH via .exports)
-- `brew-manage/` is a git submodule: `Brewfile` (declarative Homebrew package source) + analysis tools symlinked into `bin/` (`brew-info`, `brew-deps-graph`)
-- `install.sh` is the entry point
+- Not stowed: `bin/` (on PATH via `.exports`), `setup/`, `docs/`, `brew-manage/`.
+- `brew-manage/` is a git submodule: `Brewfile` plus analysis tools symlinked into `bin/` (`brew-info`, `brew-deps-graph`).
+- `claude/` and `pi/` hold agent settings the apps rewrite through the symlink. Commit those diffs as config changes; `install.sh` absorbs a settings file whose link got replaced.
 
 ## Commands
 
-```shell
-# Install all packages (offline-safe: installs missing plugins, upgrades nothing)
-./install.sh
-
-# Same, plus pull/upgrade third-party plugins
-./install.sh --update
-
-# Stow a single package
-stow --target="$HOME" <package>
-stow --target="$HOME/.config" <package>
-
-# Unstow
-stow -D --target="$HOME" <package>
-
-# Dry run
-stow -nv --target="$HOME" <package>
-```
+- `./install.sh`: stow everything, install missing plugins, upgrade nothing (offline-safe).
+- `./install.sh --update`: also pull and upgrade third-party plugins.
+- One package: `stow --target="$HOME" <package>` or `--target="$HOME/.config"`; `-D` unstows, `-nv` is a dry run.
 
 ## Conventions
 

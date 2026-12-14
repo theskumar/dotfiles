@@ -1,19 +1,66 @@
 {
-  "lastChangelogVersion": "0.78.1",
-  "defaultProvider": "claude-bridge",
-  "defaultModel": "claude-sonnet-4-6",
-  "defaultThinkingLevel": "medium",
-  "hideThinkingBlock": false,
-  "shellCommandPrefix": "shopt -s expand_aliases\neval \"$(grep -E '^alias [A-Za-z_]' ~/.aliases)\" 2>/dev/null",
-  "packages": [
-    "git:github.com/v2nic/pi-caveman",
-    "npm:@ff-labs/pi-fff",
-    "npm:pi-claude-bridge",
-    "npm:@termdraw/pi"
-  ],
-  "showHardwareCursor": true,
   "collapseChangelog": false,
+  "defaultModel": "claude-opus-5-5",
+  "defaultProvider": "claude-bridge",
+  "defaultThinkingLevel": "xhigh",
+  "hideThinkingBlock": false,
+  "lastChangelogVersion": "1.10.0",
+  "packages": [
+    "../../code/pi-claude-bridge",
+    "npm:pi-blackhole",
+    "npm:pi-wait",
+    "npm:pi-web-access@0.45.0",
+    "npm:skill-diet",
+    "../../code/pi-better"
+  ],
+  "shellCommandPrefix": "shopt -s expand_aliases\neval \"$(grep -E '^alias [A-Za-z_]' ~/.aliases)\" 2>/dev/null",
+  "showHardwareCursor": true,
   "terminal": {
-    "showTerminalProgress": true
+    "showTerminalProgress": true,
+    "clearOnShrink": false
+  },
+  "skills": [
+    ".claude/skills"
+  ],
+  "theme": "system",
+  "themes": [
+    "~/.pi/agent/themes"
+  ],
+  "warnings": {
+    "anthropicExtraUsage": true
+  },
+  "doubleEscapeAction": "tree",
+  "defaultProjectTrust": "ask",
+  "enableInstallTelemetry": false,
+  "quietStartup": false,
+  "compaction": {
+    "enabled": true
+  },
+  "tuiMode": "fullscreen",
+  "deviceId": "6d3e6aa1-a8af-4e64-ba48-8526b21fb928",
+  "enabledModels": [
+    "claude-bridge/claude-fable-5-1",
+    "claude-bridge/claude-opus-5-5",
+    "openrouter/openrouter/free",
+    "openai/gpt-6.1-sol",
+    "openai/gpt-6-luna",
+    "claude-bridge/claude-sonnet-5-5",
+    "claude-bridge/claude-haiku-5-5"
+  ],
+  "defaultTools": [
+    "+grep",
+    "+codemode"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"../../code/pi-claude-bridge\",\"scope\":\"user\"}": "0.13.3",
+    "{\"source\":\"npm:pi-blackhole\",\"scope\":\"user\"}": "0.5.20",
+    "{\"source\":\"npm:pi-web-access@0.45.0\",\"scope\":\"user\"}": "0.45.0",
+    "{\"source\":\"../../code/pi-better\",\"scope\":\"user\"}": "0.2.0"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }

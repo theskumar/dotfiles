@@ -18,7 +18,7 @@ cd "$DOTFILES"
 
 OS="$(uname -s)"
 
-COMMON=(shell zsh git vim tools ssh fonts claude)
+COMMON=(shell zsh git vim tools ssh fonts claude pi)
 
 XDG=(starship tmux ghostty rex gh gh-dash lazygit jj mise sesh zed tmuxinator clove helix karabiner newsboat yazi)
 
@@ -48,6 +48,15 @@ if [ -f "$CLAUDE_SETTINGS" ] && [ ! -L "$CLAUDE_SETTINGS" ]; then
     echo "==> Absorbing unlinked ~/.claude/settings.json into the claude package"
     cp "$CLAUDE_SETTINGS" "$DOTFILES/claude/.claude/settings.json"
     rm "$CLAUDE_SETTINGS"
+fi
+
+# Pi writes ~/.pi/agent/settings.json in place, so the link normally survives.
+# Absorb it the same way if something replaced the link with a real file.
+PI_SETTINGS="$HOME/.pi/agent/settings.json"
+if [ -f "$PI_SETTINGS" ] && [ ! -L "$PI_SETTINGS" ]; then
+    echo "==> Absorbing unlinked ~/.pi/agent/settings.json into the pi package"
+    cp "$PI_SETTINGS" "$DOTFILES/pi/.pi/agent/settings.json"
+    rm "$PI_SETTINGS"
 fi
 
 echo "==> Stowing common packages to \$HOME"
