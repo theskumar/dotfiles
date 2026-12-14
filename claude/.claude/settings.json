@@ -94,19 +94,11 @@
     "padding": 2
   },
   "enabledPlugins": {
-    "cc-hud@cc-hud": true,
     "rosey-studio-pm-kit@synced": false,
     "cowork-plugin-management@synced": false,
     "rosey-studio-reporting-activation@synced": false
   },
-  "extraKnownMarketplaces": {
-    "cc-hud": {
-      "source": {
-        "source": "github",
-        "repo": "WaterTian/cc-hud"
-      }
-    }
-  },
+  "extraKnownMarketplaces": {},
   "outputStyle": "simple-english",
   "feedbackDrafts": "off",
   "effortLevel": "medium",
