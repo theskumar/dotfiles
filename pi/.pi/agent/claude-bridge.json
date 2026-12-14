@@ -5,6 +5,6 @@
   "provider": {
     "plan": "max",
     "longContextExtraUsage": false,
-    "systemPromptMode": "replace"
+    "systemPromptPreset": false
   }
 }

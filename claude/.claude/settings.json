@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "command": "/bin/sh -c '[ -n \"$PI_CODING_AGENT\" ] && exit 0; rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
             "timeout": 5
           }
         ]
@@ -64,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "clove hook attention"
+            "command": "[ -n \"$PI_CODING_AGENT\" ] || clove hook attention"
           }
         ]
       }
@@ -74,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "clove hook attention"
+            "command": "[ -n \"$PI_CODING_AGENT\" ] || clove hook attention"
           }
         ]
       }
